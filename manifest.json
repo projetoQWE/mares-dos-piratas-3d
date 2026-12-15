@@ -1,0 +1,25 @@
+{
+  "name": "Mares dos Piratas 3D",
+  "short_name": "Mares 3D",
+  "description": "Aventura naval em 3D com o Navio Fantasma.",
+  "lang": "pt-BR",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#0d1418",
+  "theme_color": "#0d1418",
+  "categories": ["games"],
+  "icons": [
+    { "src": "assets/icons/icone-48.png", "sizes": "48x48", "type": "image/png" },
+    { "src": "assets/icons/icone-72.png", "sizes": "72x72", "type": "image/png" },
+    { "src": "assets/icons/icone-96.png", "sizes": "96x96", "type": "image/png" },
+    { "src": "assets/icons/icone-144.png", "sizes": "144x144", "type": "image/png" },
+    { "src": "assets/icons/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icone-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/icons/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

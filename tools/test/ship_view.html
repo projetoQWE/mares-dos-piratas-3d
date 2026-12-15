@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#000}canvas{width:100%;height:100%;display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script src="../../js/core/math.js"></script><script src="../../js/core/geom.js"></script><script src="../../js/core/shaders.js"></script>
+<script src="../../js/core/renderer.js"></script><script src="../../js/core/assets.js"></script><script src="../../js/world/env.js"></script>
+<script src="../../js/ships/builder.js"></script>
+<script>
+(async()=>{try{
+ const {Renderer,Assets,Mat,Node,Env,ShipBuilder}=M3D;
+ M3D.Assets.base='../../';const R=new Renderer(document.getElementById('c'));
+ const tex=['hull_ghost','deck_ghost','iron','sail_ghost','flag_ghost','plaster','ocean_noise','wood_warm'];
+ await Assets.loadAll({textures:tex,json:['../../assets/models/navio_fantasma.json'],audio:[]});
+ Object.keys(Assets.img).forEach(k=>{}); 
+ for(const k in Assets.img){Assets.img[k]=Assets.img[k]}
+ // os caminhos de textura são relativos à raiz do projeto
+ Assets.uploadTextures(R);
+ const env=Env.create();env.noiseTex=Assets.tex.ocean_noise;
+ const scene=new Node('cena');
+ const ship=ShipBuilder.build(R,Assets.json.navio_fantasma);
+ scene.add(ship.root);
+ const P=new URLSearchParams(location.search);
+ const yaw=+(P.get('yaw')||0.8),pitch=+(P.get('pitch')||0.25),dist=+(P.get('dist')||48);
+ if(+P.get('shadow'))R.setShadowSize(2048);
+ const tgt=[0,8,0];const eye=[tgt[0]+Math.sin(yaw)*Math.cos(pitch)*dist,tgt[1]+Math.sin(pitch)*dist,tgt[2]+Math.cos(yaw)*Math.cos(pitch)*dist];
+ const cam={pos:eye,view:Mat.lookAt(eye,tgt,[0,1,0]),proj:Mat.perspective(.9,innerWidth/innerHeight,.5,3000)};
+ env.time=2;
+ R.render(scene,cam,env,{opaque:[F=>{const p=R.program('line');R.gl.useProgram(p.p);R.globals(p,F);R.set(p,'uModel',ship.root.world);R.set(p,'uColor',[.12,.1,.08]);R.draw(ship.parts.rigging);}]});
+ window.__done='ok '+R.stats.draws;
+}catch(e){window.__done='ERR '+e.message+'\n'+e.stack}})();
+</script></body></html>

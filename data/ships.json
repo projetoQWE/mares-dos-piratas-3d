@@ -1,0 +1,14 @@
+{
+  "_doc": "Atributos de navegação. Velocidade em m/s (o painel mostra em nós: 1 m/s = 1,94 nós).",
+  "navio_fantasma": {
+    "model": "navio_fantasma",
+    "maxSpeed": 9.5,
+    "accel": 0.32,
+    "decel": 0.22,
+    "turnRate": 0.36,
+    "turnMinSpeed": 0.3,
+    "heel": 0.11,
+    "sailLevels": [0, 0.55, 1],
+    "windTable": [[0, 0.78], [45, 0.95], [90, 1.0], [120, 0.82], [140, 0.5], [160, 0.2], [180, 0.08]]
+  }
+}

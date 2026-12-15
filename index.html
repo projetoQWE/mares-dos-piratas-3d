@@ -1,0 +1,181 @@
+<meta charset="utf-8">
+<title>Mares dos Piratas 3D</title>
+<meta name="claude:search" content="Jogo 3D de navegação pirata no navegador: você comanda o Navio Fantasma de casco escuro e velas verdes, sai do Porto Bruma, navega com o vento ao pôr do sol e descobre a Ilha das Palmeiras e o Rochedo do Corvo. Tem mar com ondas, espuma e rastro, velas que sobem e descem, leme, câmera giratória, minimapa, mapa e salvamento. Parece um jogo de piratas de aventura naval.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;600;700&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/ui.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d1418">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="assets/icons/icone-96.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+
+<canvas id="c"></canvas>
+
+<div id="loading">
+  <div class="box">
+    <h1>Mares dos Piratas 3D</h1>
+    <p>Içando as velas do Navio Fantasma…</p>
+    <div class="bar"><i id="loadBar"></i></div>
+    <div id="loadTxt">Preparando</div>
+    <div id="loadErr" hidden></div>
+  </div>
+</div>
+
+<div id="title" hidden>
+  <h1>Mares dos<br>Piratas 3D</h1>
+  <div class="sub">Etapa 1 · O Navio Fantasma</div>
+  <div class="menu">
+    <button class="btn" id="bNew">Novo jogo</button>
+    <button class="btn" id="bCont">Continuar</button>
+    <button class="btn" id="bCfg1">Configurações</button>
+    <button class="btn" id="bKeys1">Controles</button>
+    <button class="btn" id="bCred">Créditos</button>
+    <button class="btn ghost" id="bInstall" hidden>Instalar app</button>
+  </div>
+  <div class="ver">Etapa 1 · versão de navegador</div>
+</div>
+
+<div id="hud" hidden>
+  <div id="topL">
+    <button class="btn pe" id="menuBtn" aria-label="Pausar">☰</button>
+    <div id="objective" class="parch"><b>Objetivo</b><span id="objTxt"></span></div>
+  </div>
+  <div id="compass"><div id="compassStrip"></div></div>
+  <div id="topR">
+    <canvas id="mini" class="pe" width="300" height="300" title="Abrir mapa (M)"></canvas>
+    <div id="regionName"></div>
+  </div>
+  <div id="bottomC" class="panel">
+    <div id="speed"><b id="spdV">0</b><small>nós</small></div>
+    <div id="sails"><div class="lv" id="sailLv"><i></i><i></i></div><small id="sailTxt">Velas recolhidas</small></div>
+    <svg id="windG" viewBox="-50 -50 100 100" aria-label="Vento">
+      <circle r="46" fill="#1a120c" stroke="#8c6a2f" stroke-width="4"/>
+      <circle r="36" fill="none" stroke="#3b2819" stroke-width="2"/>
+      <path d="M0,-24 L8,14 L0,8 L-8,14 Z" fill="#eadcbc"/>
+      <g id="windArrow"><path d="M0,-44 L0,-18 M-7,-27 L0,-18 L7,-27" stroke="#5dffad" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+    </svg>
+  </div>
+  <div id="bottomR">
+    <button class="btn pe" id="actBtn" hidden>Atracar</button>
+    <div class="row">
+      <button class="btn sbtn pe" id="sailDownBtn" aria-label="Recolher velas"><svg viewBox="0 0 24 24"><path d="M4 8h16M6 8v4c0 4 12 4 12 0V8M12 14v7M8 18l4 4 4-4" stroke="currentColor" stroke-width="2" fill="none"/></svg><span>Velas −</span></button>
+      <button class="btn sbtn pe" id="sailUpBtn" aria-label="Soltar velas"><svg viewBox="0 0 24 24"><path d="M4 4h16M6 4v8c0 5 12 5 12 0V4M12 22v-6M8 19l4-4 4 4" stroke="currentColor" stroke-width="2" fill="none"/></svg><span>Velas +</span></button>
+    </div>
+  </div>
+  <div id="banner"><small id="bannerSub"></small><b id="bannerTxt"></b></div>
+  <div id="toast"></div>
+  <div id="touchHint" hidden>Arraste à esquerda para o leme · empurre para cima ou baixo para as velas · arraste à direita para girar a câmera</div>
+  <div id="fps" hidden></div>
+</div>
+<div id="joy" hidden><i></i></div>
+<div id="rotate"><div><svg viewBox="0 0 64 64" width="72" height="72"><rect x="20" y="6" width="24" height="40" rx="4" fill="none" stroke="#eadcbc" stroke-width="3"/><path d="M10 40 a26 26 0 0 0 30 18" fill="none" stroke="#5dffad" stroke-width="3"/><path d="M36 54 l5 4 -5 4" fill="none" stroke="#5dffad" stroke-width="3"/></svg><p>Gire o celular para jogar deitado</p></div></div>
+
+<div id="pause" class="modal" hidden>
+  <div class="panel">
+    <h2>Pausa</h2>
+    <div class="list">
+      <button class="btn" id="pCont">Continuar</button>
+      <button class="btn" id="pSave">Salvar jogo</button>
+      <button class="btn" id="pMap">Mapa</button>
+      <button class="btn" id="pCfg">Configurações</button>
+      <button class="btn" id="pKeys">Controles</button>
+      <button class="btn" id="pMenu">Voltar ao menu</button>
+    </div>
+  </div>
+</div>
+
+<div id="portPanel" class="modal" hidden>
+  <div class="panel">
+    <h2 id="portName">Porto Bruma</h2>
+    <p id="portInfo">O Navio Fantasma está atracado.</p>
+    <div class="list">
+      <button class="btn ghost" id="portSail">Zarpar</button>
+      <button class="btn" id="portSave">Salvar jogo</button>
+      <button class="btn" id="portMap">Mapa</button>
+      <button class="btn" id="portMenu">Pausa</button>
+    </div>
+  </div>
+</div>
+
+<div id="settings" class="modal" hidden>
+  <div class="panel">
+    <h2>Configurações</h2>
+    <div class="field"><span>Qualidade gráfica</span>
+      <div class="seg" id="qSeg"><button class="btn" data-q="0">Baixa</button><button class="btn" data-q="1">Média</button><button class="btn" data-q="2">Alta</button><button class="btn" data-q="auto">Auto</button></div>
+    </div>
+    <div class="field"><label for="vMaster">Volume geral</label><input type="range" id="vMaster" min="0" max="100"></div>
+    <div class="field"><label for="vSfx">Efeitos</label><input type="range" id="vSfx" min="0" max="100"></div>
+    <div class="field"><label for="vAmb">Ambiente (mar, vento, porto)</label><input type="range" id="vAmb" min="0" max="100"></div>
+    <div class="field"><label for="cSens">Sensibilidade da câmera</label><input type="range" id="cSens" min="30" max="200"></div>
+    <label class="check"><input type="checkbox" id="cInv"> Inverter câmera na vertical</label>
+    <label class="check"><input type="checkbox" id="cFps"> Mostrar quadros por segundo</label>
+    <div class="list" style="margin-top:14px"><button class="btn" id="sClose">Fechar</button></div>
+  </div>
+</div>
+
+<div id="keysModal" class="modal" hidden>
+  <div class="panel">
+    <h2>Controles</h2>
+    <div class="keys">
+      <div class="h">Teclado e mouse</div>
+      <kbd>W / ↑</kbd><span>Soltar mais velas</span>
+      <kbd>S / ↓</kbd><span>Recolher velas</span>
+      <kbd>A D / ← →</kbd><span>Leme (virar)</span>
+      <kbd>Arrastar</kbd><span>Girar a câmera</span>
+      <kbd>Roda</kbd><span>Zoom</span>
+      <kbd>Q / E</kbd><span>Girar a câmera pelo teclado</span>
+      <kbd>F / Enter</kbd><span>Atracar ou zarpar</span>
+      <kbd>M</kbd><span>Mapa</span>
+      <kbd>Esc / P</kbd><span>Pausa</span>
+      <div class="h">Toque</div>
+      <kbd>Lado esquerdo</kbd><span>Joystick do leme; empurre para cima ou baixo para as velas</span>
+      <kbd>Lado direito</kbd><span>Arraste para girar a câmera; pinça para zoom</span>
+      <kbd>Botões</kbd><span>Velas, atracar e pausa</span>
+      <div class="h">Navegação</div>
+      <span></span><span>O navio anda com o vento. De vento de popa ou de través ele corre; contra o vento quase para — faça zigue-zague. Com mais velas, mais velocidade, mas a curva fica mais lenta para responder.</span>
+    </div>
+    <div class="list" style="margin-top:16px"><button class="btn" id="kClose">Fechar</button></div>
+  </div>
+</div>
+
+<div id="credits" class="modal" hidden>
+  <div class="panel credits">
+    <h2>Créditos</h2>
+    <p><b>Mares dos Piratas 3D</b> — Etapa 1.</p>
+    <p>Ideia e direção: Léo.</p>
+    <p>Programação, motor 3D, modelos, texturas e sons: feitos do zero com código para este projeto, sem assets de terceiros.</p>
+    <p>Fontes: Pirata One e Alegreya Sans (Google Fonts, licença SIL Open Font).</p>
+    <div class="list" style="margin-top:16px"><button class="btn" id="cClose">Fechar</button></div>
+  </div>
+</div>
+
+<div id="mapModal" class="modal" hidden>
+  <div class="panel">
+    <h2>Mapa de navegação</h2>
+    <canvas id="bigMap" width="900" height="900"></canvas>
+    <div class="list" style="margin-top:14px"><button class="btn" id="mClose">Fechar</button></div>
+  </div>
+</div>
+
+<script src="js/core/math.js"></script>
+<script src="js/core/geom.js"></script>
+<script src="js/core/shaders.js"></script>
+<script src="js/core/renderer.js"></script>
+<script src="js/core/assets.js"></script>
+<script src="js/core/audio.js"></script>
+<script src="js/core/input.js"></script>
+<script src="js/world/env.js"></script>
+<script src="js/world/terrain.js"></script>
+<script src="js/world/ocean.js"></script>
+<script src="js/world/port.js"></script>
+<script src="js/ships/builder.js"></script>
+<script src="js/ships/ship.js"></script>
+<script src="js/fx/particles.js"></script>
+<script src="js/game/camera.js"></script>
+<script src="js/game/save.js"></script>
+<script src="js/game/hud.js"></script>
+<script src="js/game/main.js"></script>

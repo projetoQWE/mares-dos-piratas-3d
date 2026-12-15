@@ -1,0 +1,173 @@
+/* Interface do Mares dos Piratas 3D — madeira, latão e pergaminho, com o verde espectral do Navio Fantasma. */
+:root {
+  color-scheme: dark;
+  --wood: #2a1c13; --wood2: #3b2819; --wood3: #4e3522;
+  --brass: #d1ad63; --brass2: #8c6a2f;
+  --parch: #eadcbc; --parch2: #cdb88e; --ink: #2b1f14;
+  --ghost: #5dffad; --ghostDim: #2a9c68;
+  --text: #f3ead6; --muted: #bfae8e; --danger: #e0644f;
+  --safeT: env(safe-area-inset-top, 0px); --safeB: env(safe-area-inset-bottom, 0px);
+  --safeL: env(safe-area-inset-left, 0px); --safeR: env(safe-area-inset-right, 0px);
+}
+:root[data-theme=light], :root[data-theme=dark] { color-scheme: dark; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --wood: #2a1c13; } }
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: #0d1418; color: var(--text); font: 16px/1.4 'Alegreya Sans', 'Trebuchet MS', system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
+#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+[hidden] { display: none !important; }
+h1, h2, h3, .title { font-family: 'Pirata One', 'Georgia', serif; font-weight: 400; letter-spacing: .5px; margin: 0; }
+
+/* ---------------- botões e painéis */
+.btn {
+  font: 600 17px 'Alegreya Sans', system-ui, sans-serif; color: var(--text); min-height: 48px; padding: 0 22px; cursor: pointer;
+  border: 2px solid var(--brass2); border-radius: 10px;
+  background: linear-gradient(#5a3d26, #3a2717); box-shadow: inset 0 1px 0 rgba(255, 220, 160, .25), 0 3px 0 #1a110b, 0 6px 14px rgba(0, 0, 0, .45);
+  transition: transform .08s, filter .15s;
+}
+.btn:hover { filter: brightness(1.15); }
+.btn:active, .btn.press { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 220, 160, .2), 0 1px 0 #1a110b; }
+.btn:focus-visible { outline: 3px solid var(--ghost); outline-offset: 2px; }
+.btn:disabled { opacity: .45; cursor: default; filter: grayscale(.6); }
+.btn.on { border-color: var(--ghost); color: #0c1f15; background: linear-gradient(#7dffc0, #3fcf8a); }
+.btn.ghost { border-color: var(--ghostDim); background: linear-gradient(#1f4a36, #12301f); color: #d8ffe9; }
+.panel {
+  background: linear-gradient(160deg, var(--wood3), var(--wood) 70%); border: 3px solid var(--brass2); border-radius: 16px;
+  box-shadow: inset 0 0 0 2px rgba(255, 210, 140, .12), 0 18px 40px rgba(0, 0, 0, .6); padding: 22px; color: var(--text);
+}
+.parch { background: radial-gradient(circle at 30% 20%, #f4e8cc, var(--parch) 60%, var(--parch2)); color: var(--ink); border: 2px solid #a8895a; border-radius: 10px; }
+
+/* ---------------- carregamento */
+#loading { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #1c3a3a, #070c0f 70%); z-index: 50; }
+#loading .box { width: min(440px, 86vw); text-align: center; }
+#loading h1 { font-size: clamp(40px, 9vw, 64px); color: var(--parch); text-shadow: 0 0 24px rgba(93, 255, 173, .35); line-height: 1; }
+#loading p { color: var(--muted); margin: 10px 0 22px; }
+.bar { height: 12px; border-radius: 8px; background: #102019; border: 2px solid var(--ghostDim); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--ghostDim), var(--ghost)); transition: width .2s; }
+#loadTxt { margin-top: 10px; font-size: 14px; color: var(--muted); }
+#loadErr { color: #ffd6cc; background: #4a1810; border: 1px solid var(--danger); padding: 12px; border-radius: 10px; margin-top: 18px; text-align: left; font-size: 14px; }
+
+/* ---------------- tela título */
+#title { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: calc(var(--safeT) + 24px) max(6vw, 16px, var(--safeR)) calc(var(--safeB) + 24px) max(6vw, 16px, var(--safeL)); background: linear-gradient(90deg, rgba(5, 10, 12, .78), rgba(5, 10, 12, .2) 55%, transparent); z-index: 20; }
+#title h1 { font-size: clamp(46px, 9vw, 92px); line-height: .95; color: var(--parch); text-shadow: 0 4px 0 #2b1d12, 0 0 30px rgba(93, 255, 173, .3); }
+#title .sub { font-size: clamp(16px, 2.4vw, 21px); color: var(--ghost); margin: 10px 0 26px; text-shadow: 0 2px 6px #000; }
+#title .menu { display: flex; flex-direction: column; gap: 12px; width: min(320px, 80vw); }
+#title .ver { position: absolute; right: max(16px, var(--safeR)); bottom: calc(var(--safeB) + 12px); font-size: 13px; color: var(--muted); text-shadow: 0 1px 3px #000; }
+
+/* ---------------- HUD */
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+#hud .pe { pointer-events: auto; }
+#topL { position: absolute; left: max(12px, var(--safeL)); top: calc(var(--safeT) + 12px); display: flex; gap: 10px; align-items: flex-start; }
+#menuBtn { width: 48px; padding: 0; font-size: 22px; }
+#objective { max-width: min(360px, 52vw); padding: 8px 14px; font-size: 15px; box-shadow: 0 6px 16px rgba(0, 0, 0, .4); }
+#objective b { font-family: 'Pirata One', serif; font-weight: 400; font-size: 18px; display: block; color: #6b3b1a; }
+#compass { position: absolute; left: 50%; top: calc(var(--safeT) + 12px); transform: translateX(-50%); width: min(360px, 38vw); height: 34px; overflow: hidden; border-radius: 8px; border: 2px solid var(--brass2); background: linear-gradient(#3b2819, #22170f); box-shadow: 0 6px 14px rgba(0, 0, 0, .45); }
+#compassStrip { position: absolute; top: 0; height: 100%; white-space: nowrap; font: 700 14px 'Alegreya Sans', sans-serif; color: var(--parch); }
+#compassStrip span { position: absolute; top: 7px; transform: translateX(-50%); }
+#compassStrip span.c { color: var(--ghost); font-size: 16px; top: 6px; }
+#compass::after { content: ''; position: absolute; left: 50%; top: 0; width: 2px; height: 100%; background: var(--ghost); box-shadow: 0 0 6px var(--ghost); }
+#topR { position: absolute; right: max(12px, var(--safeR)); top: calc(var(--safeT) + 12px); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#mini { width: 150px; height: 150px; border-radius: 50%; border: 3px solid var(--brass2); box-shadow: 0 6px 16px rgba(0, 0, 0, .5), inset 0 0 0 2px rgba(0, 0, 0, .4); background: #12303a; cursor: pointer; }
+#regionName { font: 400 18px 'Pirata One', serif; color: var(--parch); text-shadow: 0 2px 4px #000; text-align: center; max-width: 170px; }
+#bottomC { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--safeB) + 14px); display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-radius: 16px; }
+#speed { text-align: center; min-width: 74px; }
+#speed b { display: block; font: 400 32px 'Pirata One', serif; line-height: 1; color: var(--parch); }
+#speed small { color: var(--muted); font-size: 13px; }
+#sails { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+#sails .lv { display: flex; gap: 4px; }
+#sails .lv i { width: 16px; height: 22px; border-radius: 3px; border: 2px solid var(--ghostDim); background: #10241a; }
+#sails .lv i.on { background: linear-gradient(#8dffc9, #33c47e); border-color: var(--ghost); box-shadow: 0 0 8px rgba(93, 255, 173, .6); }
+#sails small { color: var(--muted); font-size: 13px; }
+#windG { width: 64px; height: 64px; }
+#bottomR { position: absolute; right: max(14px, var(--safeR)); bottom: calc(var(--safeB) + 14px); display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+#bottomR .row { display: flex; gap: 10px; }
+.sbtn { width: 64px; height: 64px; padding: 0; border-radius: 50%; font-size: 13px; line-height: 1.1; display: grid; place-items: center; }
+.sbtn svg { width: 24px; height: 24px; }
+.sbtn span { display: block; font-size: 11px; margin-top: -2px; }
+#actBtn { min-width: 150px; }
+#banner { position: absolute; left: 50%; top: 22%; transform: translate(-50%, -10px); text-align: center; opacity: 0; transition: opacity .5s, transform .5s; padding: 14px 30px; pointer-events: none; }
+#banner.show { opacity: 1; transform: translate(-50%, 0); }
+#banner small { display: block; font-size: 15px; color: var(--ghost); letter-spacing: 1px; }
+#banner b { font: 400 clamp(28px, 5vw, 44px) 'Pirata One', serif; color: var(--parch); text-shadow: 0 3px 0 #22160d, 0 0 20px rgba(93, 255, 173, .35); }
+#toast { position: absolute; left: 50%; bottom: calc(var(--safeB) + 120px); transform: translateX(-50%); background: rgba(20, 12, 8, .85); border: 1px solid var(--brass2); padding: 8px 16px; border-radius: 10px; font-size: 15px; opacity: 0; transition: opacity .3s; white-space: nowrap; }
+#toast.show { opacity: 1; }
+#fps { position: absolute; left: max(12px, var(--safeL)); bottom: calc(var(--safeB) + 8px); font-size: 12px; color: var(--muted); }
+#joy { position: fixed; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; border: 2px solid rgba(209, 173, 99, .8); background: radial-gradient(rgba(60, 40, 25, .35), rgba(60, 40, 25, .15)); pointer-events: none; z-index: 11; }
+#joy i { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f1d48b, #9b7433); box-shadow: 0 3px 8px rgba(0, 0, 0, .5); }
+#touchHint { position: absolute; left: max(16px, var(--safeL)); bottom: calc(var(--safeB) + 18px); color: var(--muted); font-size: 13px; text-shadow: 0 1px 3px #000; max-width: 180px; }
+
+/* ---------------- janelas (pausa, configurações, porto, mapa) */
+.modal { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(4, 8, 10, .55); z-index: 30; padding: max(16px, var(--safeT)) max(16px, var(--safeR)) max(16px, var(--safeB)) max(16px, var(--safeL)); }
+.modal .panel { width: min(460px, 100%); max-height: 100%; overflow: auto; }
+.modal h2 { font-size: 34px; color: var(--parch); margin-bottom: 14px; }
+.modal .list { display: flex; flex-direction: column; gap: 10px; }
+.field { margin: 14px 0; }
+.field > label, .field > span { display: block; color: var(--muted); font-size: 14px; margin-bottom: 6px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg .btn { min-height: 44px; padding: 0 14px; font-size: 15px; flex: 1; }
+input[type=range] { width: 100%; height: 28px; accent-color: var(--ghost); }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.check input { width: 22px; height: 22px; accent-color: var(--ghost); }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 15px; }
+.keys kbd { font: 600 13px 'Alegreya Sans', sans-serif; background: var(--parch); color: var(--ink); border-radius: 5px; padding: 2px 7px; border-bottom: 2px solid #9b8058; white-space: nowrap; }
+.keys .h { grid-column: 1 / -1; color: var(--ghost); margin-top: 8px; font-weight: 700; }
+#portPanel .panel { width: min(420px, 100%); }
+#portPanel p { color: var(--muted); margin: 4px 0 16px; }
+#portPanel { background: linear-gradient(90deg, rgba(4, 8, 10, .6), transparent 60%); place-items: center start; }
+#mapModal .panel { width: min(720px, 100%, calc(100vh - 150px)); padding: 16px; }
+#mapModal h2 { font-size: 26px; margin-bottom: 8px; }
+#bigMap { width: 100%; aspect-ratio: 1; border-radius: 10px; display: block; background: var(--parch); }
+.credits p { margin: 6px 0; color: var(--muted); }
+.credits b { color: var(--parch); }
+
+@media (max-width: 720px) {
+  #mini { width: 110px; height: 110px; }
+  #compass { width: 34vw; top: calc(var(--safeT) + 70px); left: 50%; }
+  #objective { max-width: 46vw; font-size: 13px; }
+  #objective b { font-size: 15px; }
+  #bottomC { gap: 8px; padding: 8px 10px; bottom: calc(var(--safeB) + 10px); left: 50%; }
+  #speed b { font-size: 24px; }
+  #windG { width: 48px; height: 48px; }
+  .sbtn { width: 56px; height: 56px; }
+  #actBtn { min-width: 120px; }
+  #regionName { font-size: 15px; }
+}
+@media (max-width: 520px) {
+  #bottomC { left: auto; right: max(10px, var(--safeR)); transform: none; bottom: calc(var(--safeB) + 150px); flex-direction: column; }
+  #compass { left: max(12px, var(--safeL)); transform: none; width: min(52vw, 230px); top: calc(var(--safeT) + 118px); }
+  #objective { max-width: calc(100vw - 200px); }
+}
+/* celular deitado: interface mais compacta */
+@media (max-height: 500px) {
+  #topL { top: calc(var(--safeT) + 8px); left: max(8px, var(--safeL)); gap: 8px; }
+  #menuBtn { width: 42px; min-height: 42px; font-size: 19px; }
+  #objective { max-width: 30vw; font-size: 12px; padding: 5px 10px; }
+  #objective b { font-size: 14px; }
+  #compass { top: calc(var(--safeT) + 8px); left: 60%; width: 22vw; height: 28px; }
+  #compassStrip span { top: 4px; font-size: 13px; }
+  #topR { top: calc(var(--safeT) + 8px); right: max(8px, var(--safeR)); gap: 2px; }
+  #mini { width: 92px; height: 92px; }
+  #regionName { font-size: 14px; }
+  #bottomC { bottom: calc(var(--safeB) + 8px); padding: 6px 12px; gap: 10px; }
+  #speed b { font-size: 22px; }
+  #speed small, #sails small { font-size: 11px; }
+  #sails .lv i { width: 13px; height: 17px; }
+  #windG { width: 44px; height: 44px; }
+  #bottomR { bottom: calc(var(--safeB) + 8px); right: max(10px, var(--safeR)); gap: 8px; }
+  .sbtn { width: 60px; height: 60px; }
+  #actBtn { min-width: 120px; min-height: 44px; }
+  #banner { top: 16%; padding: 8px 20px; }
+  #toast { bottom: calc(var(--safeB) + 82px); }
+  #touchHint { display: none; }
+  #title { padding-top: calc(var(--safeT) + 12px); padding-bottom: calc(var(--safeB) + 12px); }
+  #title h1 { font-size: clamp(34px, 11vh, 56px); }
+  #title .sub { margin: 4px 0 12px; }
+  #title .menu { gap: 7px; }
+  #title .menu .btn { min-height: 40px; font-size: 15px; }
+  .modal .panel { padding: 14px 18px; }
+  .modal h2 { font-size: 26px; margin-bottom: 8px; }
+  .modal .list { gap: 7px; }
+  .modal .list .btn { min-height: 42px; }
+}
+#rotate { display: none; position: fixed; inset: 0; z-index: 90; background: #0b1216; place-items: center; text-align: center; color: var(--parch); font-size: 18px; }
+@media (orientation: portrait) and (pointer: coarse) { #rotate { display: grid; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
